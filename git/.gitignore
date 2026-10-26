@@ -238,6 +238,9 @@ tmp/
 # cursor plans
 .cursor/plans/
 
+# AI coding agent state
+.pi/
+
 # Dependency directories (just in case it is not ignored by the project gitignore)
 node_modules/
 .venv/
