@@ -14,7 +14,9 @@
         "notify_when_agent_waiting": "all_screens",
         "play_sound_when_agent_done": "when_hidden",
         "show_turn_stats": true,
-        "sidebar_side": "right",
+        "threads_sidebar": {
+            "position": "right"
+        },
         "tool_permissions": {
             "default": "confirm",
             "tools": {
@@ -92,6 +94,11 @@
     "agent_buffer_font_size": 12,
     "agent_servers": {
         "claude-acp": {
+            "default_config_options": {
+                "effort": "medium",
+                "mode": "auto",
+                "model": "sonnet"
+            },
             "type": "registry"
         },
         "codex-acp": {
@@ -100,10 +107,7 @@
         "cursor": {
             "favorite_config_option_values": {
                 "model": [
-                    "composer-2[fast=true]",
-                    "claude-sonnet-4-6[thinking=true,context=200k,effort=medium]",
-                    "claude-opus-4-6[thinking=true,context=200k,effort=high,fast=false]",
-                    "gemini-3.1-pro[]"
+                    "composer-2.5[fast=true]",
                 ]
             },
             "type": "registry"
@@ -134,13 +138,30 @@
     },
     "ensure_final_newline_on_save": true,
     "file_types": {
-        "gotemplate": ["*.tmpl"],
-        "jinja": ["*.j2"],
-        "json": ["*.jsonl"],
-        "sql": ["*.hql"],
-        "terraform": ["*.hcl"],
-        "toml": [".coveragerc"],
-        "yaml": ["*.yml"]
+        "gotemplate": [
+            "*.tmpl"
+        ],
+        "jinja": [
+            "*.j2"
+        ],
+        "json": [
+            "*.jsonl"
+        ],
+        "Starlark": [
+            "*.rules"
+        ],
+        "sql": [
+            "*.hql"
+        ],
+        "terraform": [
+            "*.hcl"
+        ],
+        "toml": [
+            ".coveragerc"
+        ],
+        "yaml": [
+            "*.yml"
+        ]
     },
     "format_on_save": "on",
     "formatter": "language_server",
@@ -259,7 +280,12 @@
         "detect_venv": {
             "on": {
                 "activate_script": "default",
-                "directories": [".env", "env", ".venv", "venv"]
+                "directories": [
+                    ".env",
+                    "env",
+                    ".venv",
+                    "venv"
+                ]
             }
         },
         "font_family": "MesloLGLDZ Nerd Font Mono",
@@ -280,5 +306,8 @@
     "ui_font_size": 14.5,
     "ui_font_weight": 500,
     "use_smartcase_search": true,
-    "wrap_guides": [80, 120]
+    "wrap_guides": [
+        80,
+        120
+    ]
 }
