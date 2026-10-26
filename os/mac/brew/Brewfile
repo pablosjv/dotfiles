@@ -95,6 +95,8 @@ brew "neofetch"
 brew "nmap"
 # CLI for Postgres with auto-completion and syntax highlighting
 brew "pgcli"
+# AI agent toolkit
+brew "pi-coding-agent"
 # Fast, disk space efficient package manager
 brew "pnpm"
 # Modern replacement for ps written in Rust

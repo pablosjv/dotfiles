@@ -94,6 +94,11 @@
     # Gemini CLI
     ~/.gemini/settings.json: harnesses/gemini/settings.json
 
+    # Pi coding agent
+    ~/.pi/agent/settings.json: harnesses/pi/settings.json
+    ~/.pi/agent/mcp.json: harnesses/pi/mcp.json
+    ~/.pi/agent/pi-lens.json: harnesses/pi/pi-lens.json
+
     # Cursor: CLI
     ~/.config/cursor: ~/.cursor
     ~/.cursor/:

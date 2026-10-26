@@ -1,0 +1,11 @@
+{
+  "contextInjection": {
+    "enabled": false
+  },
+  "ui": {
+    "hideLspStatus": true
+  },
+  "widget": {
+    "visible": false
+  }
+}

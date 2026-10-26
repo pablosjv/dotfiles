@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@1.6.0"],
+      "description": "Inspect and automate Chrome through DevTools"
+    },
+    "linear": {
+      "url": "https://mcp.linear.app/mcp",
+      "description": "Read and manage Linear workspace data"
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "enabled": false,
+      "description": "Search and manage Notion workspace content"
+    }
+  }
+}
