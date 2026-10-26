@@ -37,15 +37,15 @@
 # resize-overlay-duration = 4s 200ms
 
 # Good icons: xray, glass, retro
-macos-icon = retro
+macos-icon = xray
 theme = Catppuccin Mocha
 
 shell-integration-features = no-cursor
 # Left Option = Alt (word navigation keybinds below). Right Option = special chars (@, |, etc.).
 macos-option-as-alt = left
 
-background-opacity = 0.80
-background-blur-radius = 20
+background-opacity = 1
+background-blur = true
 
 font-size=14
 font-family = MesloLGMDZ Nerd Font Mono
