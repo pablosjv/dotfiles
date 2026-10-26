@@ -73,7 +73,7 @@
     "skipAutoPermissionPrompt": true,
     "skipWorkflowUsageWarning": true,
     "statusLine": {
-        "command": "ccstatusline",
+        "command": "~/.claude/ccline/ccline",
         "padding": 0,
         "refreshInterval": 10,
         "type": "command"

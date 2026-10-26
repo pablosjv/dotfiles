@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+#
+# claude-extra-usage — monthly "extra usage" (pay-as-you-go overage) for Claude
+#
+# Usage:
+#   claude-extra-usage          print "€18.17" (nothing when extra usage is off)
+#   claude-extra-usage --raw    print the extra_usage JSON object (never the token)
+#
+# Reads the Claude Code OAuth token (macOS Keychain, or ~/.claude/.credentials.json
+# elsewhere) and calls the undocumented usage endpoint. The result is cached for
+# 5 minutes in ~/.cache/claude-extra-usage/, shared by all Claude sessions. A
+# failed call (for example HTTP 429) is not retried until the TTL expires, and
+# the last good value stays in use. Meant to run from a ccline `cmd` metric.
+#
+set -euo pipefail
+
+readonly USAGE_URL="https://api.anthropic.com/api/oauth/usage"
+readonly KEYCHAIN_SERVICE="Claude Code-credentials"
+readonly CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/claude-extra-usage"
+readonly CACHE_FILE="$CACHE_DIR/extra_usage.json"
+readonly FAIL_MARKER="$CACHE_DIR/last_failure"
+readonly CACHE_TTL_MIN=5
+
+read_credentials() {
+    if [[ "$(uname)" == "Darwin" ]]; then
+        security find-generic-password -s "$KEYCHAIN_SERVICE" -w
+    else
+        cat "$HOME/.claude/.credentials.json"
+    fi
+}
+
+fetch_usage() {
+    # The header goes through stdin so the token never shows in `ps`.
+    read_credentials \
+        | jq -r '"Authorization: Bearer " + .claudeAiOauth.accessToken' \
+        | curl -fsS --max-time 5 -H @- -H "anthropic-beta: oauth-2025-04-20" "$USAGE_URL"
+}
+
+is_fresh() {
+    [[ -n "$(find "$1" -mmin "-$CACHE_TTL_MIN" 2>/dev/null)" ]]
+}
+
+# Cache the extra_usage object. A failed call (for example HTTP 429) leaves a
+# marker so the endpoint is not retried before the TTL expires.
+refresh_cache() {
+    local usage
+    mkdir -p "$CACHE_DIR"
+    if usage=$(fetch_usage 2>/dev/null) && jq -e '.extra_usage' <<<"$usage" >"$CACHE_FILE.tmp"; then
+        mv "$CACHE_FILE.tmp" "$CACHE_FILE"
+        rm -f "$FAIL_MARKER"
+    else
+        rm -f "$CACHE_FILE.tmp"
+        touch "$FAIL_MARKER"
+    fi
+}
+
+main() {
+    if ! is_fresh "$CACHE_FILE" && ! { [[ -e "$FAIL_MARKER" ]] && is_fresh "$FAIL_MARKER"; }; then
+        refresh_cache
+    fi
+
+    # With no cache at all, stay silent: the status line item stays empty.
+    [[ -f "$CACHE_FILE" ]] || exit 1
+
+    if [[ "${1:-}" == "--raw" ]]; then
+        jq . "$CACHE_FILE"
+        return
+    fi
+
+    # Amounts are minor units (cents): decimal_places says how to scale them.
+    jq -r '
+        def symbol: {"EUR": "€", "USD": "$", "GBP": "£"}[.] // (. + " ");
+        def money($dp): (. / pow(10; $dp) * 100 | round) / 100;
+        select(. != null and .is_enabled == true)
+        | (.decimal_places // 2) as $dp
+        | (.currency // "" | symbol) as $c
+        | "\($c)\(.used_credits | money($dp))"
+          + (if .spend_limit_reached then " (max)" else "" end)
+    ' "$CACHE_FILE"
+}
+
+main "$@"

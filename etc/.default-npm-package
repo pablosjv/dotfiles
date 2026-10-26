@@ -3,4 +3,4 @@ serverless@3
 typescript
 typescript-language-server
 cspell
-ccstatusline
+@cometix/ccline

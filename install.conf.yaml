@@ -68,7 +68,10 @@
     ~/.config/atuin/config.toml: tools/atuin/config.toml
     ~/.config/bat/config: tools/bat/config
     ~/.config/btop: tools/btop
-    ~/.config/ccstatusline/settings.json: tools/ccstatusline/settings.json
+    ~/.claude/ccline/config.toml:
+      path: tools/ccline/config.toml
+      force: true
+    ~/.local/bin/claude-extra-usage: tools/ccline/claude-extra-usage
     ~/.config/direnv/config.toml: tools/direnv/config.toml
     ~/.config/ghostty/config: tools/ghostty/config
     ~/.config/gitui/theme.ron: tools/gitui/theme.ron

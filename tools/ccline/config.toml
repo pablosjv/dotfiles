@@ -1,0 +1,21 @@
+palette = "terminal"
+skin = "plain"
+glyphs = "nerd"
+separator = " / "
+
+[[line]]
+left = [
+  "model",
+  { metric = "context", widget = "text", format = "{pct}%" },
+  "cost",
+  "cost.today",
+]
+right = [
+  { metric = "cmd", icon = "\U000F019B", options = { run = "$HOME/.local/bin/claude-extra-usage", cache_s = 300 } },
+  { metric = "quota.eta", format = "{which} in {left}" },
+  { metric = "quota.7d", widget = "text", format = "7d {pct}%" },
+]
+
+[[line]]
+left = ["git", "pr"]
+right = ["cache"]
