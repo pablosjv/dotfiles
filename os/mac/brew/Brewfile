@@ -1,3 +1,4 @@
+tap "stablyai/orca"
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
 # Shell extension to jump to frequently used directories
@@ -136,6 +137,8 @@ brew "yq"
 brew "zellij"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
+# Command-line interface for 1Password
+cask "1password-cli"
 # Command-line tools for building and debugging Android apps
 cask "android-commandlinetools"
 # Tools for building Android applications
@@ -149,7 +152,7 @@ cask "chromium"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
-cask "claude-code"
+cask "claude-code@latest"
 # AI code review CLI
 cask "coderabbit"
 # OpenAI's coding agent that runs in your terminal
@@ -181,16 +184,22 @@ cask "neohtop"
 cask "obsidian"
 # Replacement for Docker Desktop
 cask "orbstack"
+# IDE for orchestrating AI coding agents across terminals and worktrees
+cask "stablyai/orca/orca", trusted: true
 # Collaboration platform for API development
 cask "postman"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Team communication and collaboration software
 cask "slack"
+# Mesh VPN based on WireGuard
+cask "tailscale-app"
 # Messaging app with a focus on speed and security
 cask "telegram"
 # Open-source code editor
 cask "visual-studio-code"
+# Menu bar toolkit with keep-awake, system monitor and volume mixer
+cask "vorssaint"
 # Native desktop client for WhatsApp
 cask "whatsapp"
 # Multiplayer code editor
