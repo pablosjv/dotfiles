@@ -17,5 +17,9 @@ right = [
 ]
 
 [[line]]
-left = ["git", "pr"]
+left = [
+  "git",
+  { metric = "cmd", options = { run = "$HOME/.local/bin/linear-issue", cache_s = 10 } },
+  "pr",
+]
 right = ["cache"]

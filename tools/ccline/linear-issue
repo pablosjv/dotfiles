@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# linear-issue — Linear issue key of the current git branch, for example "ENG-1234"
+#
+# Usage:
+#   linear-issue < statusline.json    read the cwd from the Claude status line JSON
+#   linear-issue                      use the current directory
+#
+# Linear branch names start with the issue key, with an optional "user/" prefix:
+# "psanjose/eng-1234-fix-login" or "eng-1234-fix-login". The script prints
+# nothing when the branch has no key. It makes no network calls.
+# Meant to run from a ccline `cmd` metric.
+#
+set -euo pipefail
+
+dir="$PWD"
+if [[ ! -t 0 ]]; then
+    json_dir="$(jq -r '.workspace.current_dir // .cwd // empty' 2>/dev/null || true)"
+    [[ -n "$json_dir" ]] && dir="$json_dir"
+fi
+
+branch="$(git -C "$dir" branch --show-current 2>/dev/null || true)"
+[[ -z "$branch" ]] && exit 0
+
+shopt -s nocasematch
+if [[ "$branch" =~ ^([^/]+/)?(([a-z][a-z0-9]{1,9})-[0-9]+)(-|$) ]]; then
+    # Common branch prefixes, for example "feature-2-login", are not team keys.
+    case "${BASH_REMATCH[3]}" in
+        feat|feature|fix|bugfix|hotfix|release|chore|refactor|test|docs|wip) exit 0 ;;
+    esac
+    printf '%s\n' "${BASH_REMATCH[2]}" | tr '[:lower:]' '[:upper:]'
+fi

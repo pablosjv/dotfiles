@@ -6,6 +6,7 @@ Status line for Claude Code ([ccline](https://github.com/Haleclipse/CCometixLine
 
 - `config.toml`: layout. Dotbot links it to `~/.claude/ccline/config.toml`.
 - `claude-extra-usage`: prints the monthly extra usage, for example `€18.17`. Dotbot links it to `~/.local/bin/`.
+- `linear-issue`: prints the Linear issue key of the current branch, for example `ENG-1234`. It reads the key from the branch name (`user/eng-1234-title` or `eng-1234-title`) and makes no network calls. Dotbot links it to `~/.local/bin/`.
 
 > [!WARNING]
 > The `ccline` TUI (`ccline -c`) replaces the symlink with a regular file. Copy its output into `config.toml`, or edit `config.toml` by hand.
@@ -22,7 +23,7 @@ Two lines. Numbers only, no bars. The left side is "what I do". The right side i
 
 ```text
 model · context · cost · today        extra · quota.eta · 7d
-branch · PR                                                       cache
+branch · issue · PR                                                     cache
 ```
 
 - `quota.spend` is not used. Claude Code sends it only behind a Claude apps gateway.
