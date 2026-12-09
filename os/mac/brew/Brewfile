@@ -29,6 +29,8 @@ brew "displayplacer"
 brew "dnsmasq"
 # Bash, Zsh and Fish completion for Docker
 brew "docker-completion"
+# macOS Keychain credential helper for docker login (credsStore: osxkeychain)
+brew "docker-credential-helper"
 # Embeddable SQL OLAP Database Management System
 brew "duckdb"
 # More intuitive version of du in rust
