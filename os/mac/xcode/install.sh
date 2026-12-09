@@ -12,7 +12,7 @@ xcode-select --install || user "Error running the install: probably because it i
 sudo xcodebuild -license accept || true
 
 # === Install Xcode version with credentials ===
-XCODE_VERSION="26.3"
+XCODE_VERSION="27.1"
 info "> Checking Xcode version $XCODE_VERSION..."
 
 if ! xcodes installed | grep -q "$XCODE_VERSION"; then
