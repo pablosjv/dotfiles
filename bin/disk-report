@@ -208,7 +208,7 @@ section_xcode() {
 }
 
 section_docker() {
-    section "Docker / OrbStack"
+    section "Docker / Kiri"
     if command -v docker &>/dev/null && docker info &>/dev/null 2>&1; then
         docker system df 2>/dev/null | awk '{print "  "$0}'
         echo
@@ -218,7 +218,7 @@ section_docker() {
         info "Docker not running or not installed."
     fi
 
-    for p in "$HOME/OrbStack" "$HOME/.docker"; do
+    for p in "$HOME/.kiri" "$HOME/.docker"; do
         if [[ -d "$p" ]]; then
             echo
             dust "${DUST_FLAGS[@]}" -d 2 -n 10 "$p"
@@ -262,7 +262,7 @@ show_help() {
     echo "    disk-report projects     $HOME/projects tree"
     echo "    disk-report caches       JS, Python, AI, build caches"
     echo "    disk-report xcode        Xcode / iOS simulator data"
-    echo "    disk-report docker       Docker / OrbStack"
+    echo "    disk-report docker       Docker / Kiri"
     echo "    disk-report apps         /Applications sizes"
     echo "    disk-report wins         show quick cleanup commands"
     echo "    disk-report help         this message"

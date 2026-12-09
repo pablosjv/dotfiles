@@ -1,3 +1,5 @@
+tap "libracoder/kiri"
+tap "mobile-dev-inc/tap"
 tap "stablyai/orca"
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
@@ -180,8 +182,8 @@ cask "mockoon"
 cask "neohtop"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Replacement for Docker Desktop
-cask "orbstack"
+# Lightweight container runtime replacing Docker Desktop (bundles docker CLI, Compose, buildx)
+cask "libracoder/kiri/kiri", trusted: true
 # IDE for orchestrating AI coding agents across terminals and worktrees
 cask "stablyai/orca/orca", trusted: true
 # Collaboration platform for API development
