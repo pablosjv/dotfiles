@@ -89,8 +89,6 @@ brew "lsd"
 brew "make"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
-# Fast, highly customisable system info script
-brew "neofetch"
 # Port scanning utility for large networks
 brew "nmap"
 # CLI for Postgres with auto-completion and syntax highlighting
@@ -123,8 +121,6 @@ brew "the_silver_searcher"
 brew "thefuck"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
-# Command-line interface for Vercel
-brew "vercel"
 # Executes a program periodically, showing output fullscreen
 brew "watch"
 # Internet file retriever
@@ -151,8 +147,6 @@ cask "android-studio"
 cask "bruno"
 # OpenAI's official ChatGPT desktop app
 cask "chatgpt"
-# Free and open-source web browser
-cask "chromium"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
