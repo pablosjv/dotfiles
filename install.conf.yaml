@@ -97,6 +97,8 @@
     ~/.pi/agent/mcp.json: harnesses/pi/mcp.json
     ~/.pi/agent/pi-lens.json: harnesses/pi/pi-lens.json
 
+    # OpenCode
+    ~/.config/opencode/opencode.jsonc: harnesses/opencode/opencode.jsonc
 
     # VSCode
     ~/Library/Application Support/Code/User/:
