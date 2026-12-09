@@ -13,11 +13,15 @@
 
 () {
     function prompt_mise() {
-        local plugins=("${(@f)$(mise ls --current 2>/dev/null | awk '!/\(symlink\)/ && $3!="~/.tool-versions" && $3!="~/.config/mise/config.toml" {print $1, $2}')}")
+        # Source is always the second-to-last column ($(NF-1)); a "(missing)" marker shifts fixed positions.
+        local plugins=("${(@f)$(mise ls --current 2>/dev/null | awk '!/\(symlink\)/ && $(NF-1)!="~/.tool-versions" && $(NF-1)!="~/.config/mise/config.toml" {print $1, $2}')}")
         local plugin
         for plugin in ${(k)plugins}; do
             local parts=("${(@s/ /)plugin}")
-            local tool=${(U)parts[1]}
+            # Backend tools (npm:@scope/pkg, aqua:org/tool) contain characters p10k can't use in
+            # segment names: keep the last path component and map anything else to '_'.
+            local name=${parts[1]##*[:/]}
+            local tool=${(U)name//[^a-zA-Z0-9_]/_}
             local version=${parts[2]}
             p10k segment -r -i "${tool}_ICON" -s $tool -t "$version"
         done
