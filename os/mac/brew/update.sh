@@ -7,10 +7,12 @@ DOTFILES_ROOT=$(pwd -P)
 . "$DOTFILES_ROOT/scripts/tools"
 
 info "Update Brewfile"
+# npm globals are managed by mise (tools/mise/config.toml): --no-npm
 brew bundle dump \
     --force \
     --install \
     --no-go \
+    --no-npm \
     --no-restart \
     --global
 

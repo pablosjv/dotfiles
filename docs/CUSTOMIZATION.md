@@ -47,6 +47,15 @@ git config --show-origin --get user.email
 
 If multiple `includeIf` rules match, later includes can override earlier values.
 
+## Global npm packages
+
+Global npm CLIs are declared only in [`tools/mise/config.toml`](../tools/mise/config.toml) with the mise `npm:` backend, for example `"npm:typescript" = "latest"`.
+
+- Add or remove a package by editing that file, then run `mise install`. Exact versions are pinned in `tools/mise/mise.lock`.
+- Do not use `npm install -g`. Those packages are tied to one Node version and disappear when Node changes.
+- Do not add `npm` entries to the Brewfile. `os/mac/brew/update.sh` dumps with `--no-npm`, and `brew bundle` runs npm with a sanitized `PATH` that breaks mise's npm wrapper.
+- `etc/.default-npm-packages` (linked to `~/.default-npm-packages`) is intentionally empty. mise would install its entries into each new Node version, creating a second list.
+
 ### Custom completions
 
 - `shell/zsh/completions/`: Handcrafted completions, tracked in git.
