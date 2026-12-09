@@ -1,9 +1,10 @@
-model                      = "gpt-5.5"
-model_reasoning_effort     = "high"
+model = "gpt-6.1-sol"
+model_reasoning_effort     = "low"
 plan_mode_reasoning_effort = "high"
 
 sandbox_mode       = "workspace-write"
-approvals_reviewer = "user"
+approval_policy    = "on-request"
+approvals_reviewer = "auto_review"
 
 [approval_policy.granular]
 rules               = true
@@ -20,8 +21,6 @@ theme = "catppuccin-mocha"
 status_line_use_colors = true
 terminal_title = [
     "app-name",
-    "project-name",
-    "thread-title",
     "activity",
     "run-state",
     "task-progress",

@@ -1,45 +1,3 @@
-COMMON_TOOLS = [
-    "aws",
-    "basename",
-    "bun",
-    "cat",
-    "cut",
-    "date",
-    "diff",
-    "dirname",
-    "echo",
-    "file",
-    "find",
-    "gh",
-    "glab",
-    "grep",
-    "head",
-    "jq",
-    "ls",
-    "make",
-    "mkdir",
-    "mise",
-    "npm",
-    "pip",
-    "pnpm",
-    "poetry",
-    "pytest",
-    "readlink",
-    "realpath",
-    "rg",
-    "sort",
-    "stat",
-    "tail",
-    "touch",
-    "tr",
-    "uname",
-    "uniq",
-    "vitest",
-    "wc",
-    "which",
-    "yarn",
-]
-
 GIT_SAFE_SUBCOMMANDS = [
     "add",
     "blame",
@@ -58,20 +16,6 @@ GIT_SAFE_SUBCOMMANDS = [
     "status",
     "symbolic-ref",
 ]
-
-# Allow common single-command tooling.
-prefix_rule(
-    pattern=[COMMON_TOOLS],
-    decision="allow",
-    justification="Allow common local development/read-only tooling.",
-)
-
-# Allow common tooling when executed through RTK.
-prefix_rule(
-    pattern=["rtk", COMMON_TOOLS],
-    decision="allow",
-    justification="Allow common tooling through RTK wrapper.",
-)
 
 # Allow common git read/safe-write operations.
 prefix_rule(
