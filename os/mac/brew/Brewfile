@@ -11,8 +11,6 @@ brew "awscli"
 brew "bat"
 # Toolchain of the web
 brew "biome"
-# Open source, extensible AI agent that goes beyond code suggestions
-brew "block-goose-cli"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
 brew "btop"
 # Official command-line tool for CircleCI
