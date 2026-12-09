@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 
-alias editor='cursor'
+alias editor='zed'
 alias e='editor'

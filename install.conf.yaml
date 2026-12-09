@@ -99,24 +99,6 @@
     ~/.pi/agent/mcp.json: harnesses/pi/mcp.json
     ~/.pi/agent/pi-lens.json: harnesses/pi/pi-lens.json
 
-    # Cursor: CLI
-    ~/.config/cursor: ~/.cursor
-    ~/.cursor/:
-      path: harnesses/cursor-cli/*.json
-      glob: true
-      force: true
-    ~/.cursor/hooks: harnesses/cursor-cli/hooks
-
-    # Cursor: Editor
-    ~/Library/Application Support/Cursor/User/:
-      path: editors/cursor/*.json
-      glob: true
-      force: true
-      if: "[ `uname` = Darwin ]"
-    ~/Library/Application Support/Cursor/User/snippets:
-      path: editors/cursor/snippets
-      force: true
-      if: "[ `uname` = Darwin ]"
 
     # VSCode
     ~/Library/Application Support/Code/User/:

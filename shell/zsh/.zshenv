@@ -9,9 +9,6 @@ export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 
-# Cursor CLI and shared agent config (hooks, permissions, cli-config when linked)
-export CURSOR_CONFIG_DIR="${XDG_CONFIG_HOME}/cursor"
-
 # Extra completions folder (tracked custom scripts live here)
 export ZSH_CUSTOM_COMPLETIONS="$DOTFILES/shell/zsh/completions"
 # Tool generated completions

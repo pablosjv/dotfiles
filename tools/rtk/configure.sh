@@ -5,7 +5,7 @@ DOTFILES_ROOT=$(pwd -P)
 . "$DOTFILES_ROOT/scripts/tools"
 
 if command -v rtk >/dev/null 2>&1; then
-    for agent in claude cursor pi; do
+    for agent in claude pi; do
         info "Configuring rtk for $agent"
         rtk init --global --auto-patch --agent "$agent"
         success "$agent configured"
