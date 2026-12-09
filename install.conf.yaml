@@ -92,9 +92,6 @@
     ~/.codex/config.toml: harnesses/codex/config.toml
     ~/.codex/rules/default.rules: harnesses/codex/rules/default.rules
 
-    # Gemini CLI
-    ~/.gemini/settings.json: harnesses/gemini/settings.json
-
     # Pi coding agent
     ~/.pi/agent/settings.json: harnesses/pi/settings.json
     ~/.pi/agent/mcp.json: harnesses/pi/mcp.json
