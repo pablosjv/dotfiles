@@ -93,6 +93,8 @@ brew "make"
 brew "mise"
 # Port scanning utility for large networks
 brew "nmap"
+# AI coding agent, built for the terminal
+brew "opencode"
 # CLI for Postgres with auto-completion and syntax highlighting
 brew "pgcli"
 # AI agent toolkit
