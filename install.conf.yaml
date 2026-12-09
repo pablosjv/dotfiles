@@ -77,6 +77,7 @@
     ~/.config/gitui/theme.ron: tools/gitui/theme.ron
     ~/.config/k9s: tools/k9s
     ~/.config/lsd/config.yaml: tools/lsd/config.yaml
+    ~/.config/worktrunk/config.toml: tools/worktrunk/config.toml
     ~/.config/mise: tools/mise
     ~/.config/pip/pip.conf: langs/python/pip.conf
     ~/.config/procs/config.toml: tools/procs/config.toml

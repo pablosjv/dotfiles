@@ -133,6 +133,8 @@ brew "watch"
 brew "wget"
 # Why is this running?
 brew "witr"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
 # Command-line tool to install and switch between multiple versions of Xcode
 brew "xcodes"
 # Process YAML, JSON, XML, CSV and properties documents from the CLI

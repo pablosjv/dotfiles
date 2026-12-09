@@ -1,0 +1,10 @@
+# Worktrunk user config: https://worktrunk.dev/config/
+# Linked to ~/.config/worktrunk/config.toml by install.conf.yaml.
+
+# Same layout Orca uses: ~/projects/.worktrees/<repo>/<branch>
+worktree-path = "~/projects/.worktrees/{{ repo }}/{{ branch | sanitize }}"
+
+# Copy top-level .env* files from the primary worktree into new worktrees.
+# For build caches (node_modules, etc.) use `wt step copy-ignored` instead.
+[pre-start]
+env = 'for f in "{{ primary_worktree_path }}"/.env*; do [ -f "$f" ] && [ ! -e "${f##*/}" ] && cp "$f" .; done; true'
