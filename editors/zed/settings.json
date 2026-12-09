@@ -97,22 +97,25 @@
             "default_config_options": {
                 "effort": "medium",
                 "mode": "auto",
-                "model": "sonnet"
+                "model": "opus"
             },
             "type": "registry"
         },
         "codex-acp": {
-            "type": "registry"
-        },
-        "cursor": {
-            "favorite_config_option_values": {
-                "model": [
-                    "composer-2.5[fast=true]",
-                ]
+            "default_config_options": {
+                "collaboration_mode": "default",
+                "mode": "agent",
+                "model": "gpt-5.6-sol"
             },
             "type": "registry"
         },
-        "gemini": {
+        "opencode": {
+            "default_config_options": {
+                "model": "openai/gpt-6-astra"
+            },
+            "type": "registry"
+        },
+        "pi-acp": {
             "type": "registry"
         }
     },
@@ -200,7 +203,11 @@
             }
         },
         "Starlark": {
-            "language_servers": ["starpls", "!buck2-lsp", "!tilt"]
+            "language_servers": [
+                "starpls",
+                "!buck2-lsp",
+                "!tilt"
+            ]
         },
         "TSX": {
             "code_actions_on_format": {
@@ -235,6 +242,9 @@
             }
         }
     },
+    "markdown_preview": {
+        "font_size": 14.0
+    },
     "minimap": {
         "show": "never"
     },
@@ -255,6 +265,7 @@
     "remove_trailing_whitespace_on_save": true,
     "restore_on_startup": "launchpad",
     "session": {
+        "restore_unsaved_buffers": false,
         "trust_all_worktrees": true
     },
     "show_edit_predictions": true,
@@ -276,6 +287,7 @@
         "metrics": false
     },
     "terminal": {
+        "bell": "system",
         "blinking": "on",
         "detect_venv": {
             "on": {
