@@ -158,7 +158,7 @@ cask "chromium"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
-cask "claude-code@latest"
+cask "claude-code"
 # AI code review CLI
 cask "coderabbit"
 # OpenAI's coding agent that runs in your terminal
