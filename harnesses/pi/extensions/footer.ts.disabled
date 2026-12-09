@@ -1,0 +1,192 @@
+import { homedir } from "node:os";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+import type { AssistantMessage } from "@earendil-works/pi-ai";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+
+interface UsageTotals {
+	input: number;
+	output: number;
+	cacheRead: number;
+	cacheWrite: number;
+	cost: number;
+	latestCacheHitRate?: number;
+}
+
+interface FooterTheme {
+	fg(color: "dim" | "warning" | "error", text: string): string;
+}
+
+interface FooterData {
+	getGitBranch(): string | null;
+	getExtensionStatuses(): ReadonlyMap<string, string>;
+}
+
+export default function (pi: ExtensionAPI) {
+	pi.on("session_start", async (_event, ctx) => {
+		if (ctx.mode !== "tui") return;
+
+		ctx.ui.setFooter((tui, theme, footerData) => {
+			const footer = new Footer(ctx, theme, footerData);
+			const unsubscribe = footerData.onBranchChange(() => tui.requestRender());
+			return { dispose: unsubscribe, invalidate() {}, render: footer.render };
+		});
+	});
+}
+
+class Footer {
+	constructor(
+		private readonly ctx: ExtensionContext,
+		private readonly theme: FooterTheme,
+		private readonly footerData: FooterData,
+	) {}
+
+	// Step down from the whole footer to lines, sections, and individual values.
+	render = (width: number): string[] => {
+		const lines = [this.renderDirectoryLine(width), this.renderStatsLine(width)];
+		const statusLine = this.renderExtensionStatusLine(width);
+		if (statusLine) lines.push(statusLine);
+		return lines;
+	};
+
+	private renderDirectoryLine(width: number): string {
+		return truncateToWidth(this.theme.fg("dim", this.getDirectoryLabel()), width, this.theme.fg("dim", "..."));
+	}
+
+	private renderStatsLine(width: number): string {
+		return alignStatsSides(this.renderStatsLeftSide(), this.renderStatsRightSide(), width);
+	}
+
+	private renderExtensionStatusLine(width: number): string | undefined {
+		const statuses = [...this.footerData.getExtensionStatuses().entries()]
+			.sort(([left], [right]) => left.localeCompare(right))
+			.map(([, text]) => sanitizeStatusText(text));
+		if (statuses.length === 0) return undefined;
+		return truncateToWidth(statuses.join(" "), width, this.theme.fg("dim", "..."));
+	}
+
+	private renderStatsLeftSide(): string {
+		const usage = this.getUsageTotals();
+		const elements = [
+			this.renderInputTokens(usage),
+			this.renderOutputTokens(usage),
+			this.renderCacheReadTokens(usage),
+			this.renderCacheWriteTokens(usage),
+			this.renderCacheHitRate(usage),
+			this.renderCost(usage),
+			this.renderContextUsage(),
+		].filter((element): element is string => element !== undefined);
+		return this.theme.fg("dim", elements.join(" "));
+	}
+
+	private renderStatsRightSide(): string {
+		let model = this.ctx.model?.id ?? "no-model";
+		if (this.ctx.model?.reasoning) {
+			model += ` • ${this.ctx.thinkingLevel === "off" ? "thinking off" : this.ctx.thinkingLevel}`;
+		}
+		return this.theme.fg("dim", model);
+	}
+
+	private renderInputTokens(usage: UsageTotals): string | undefined {
+		return usage.input ? `↑${formatTokens(usage.input)}` : undefined;
+	}
+
+	private renderOutputTokens(usage: UsageTotals): string | undefined {
+		return usage.output ? `↓${formatTokens(usage.output)}` : undefined;
+	}
+
+	private renderCacheReadTokens(usage: UsageTotals): string | undefined {
+		return usage.cacheRead ? `R${formatTokens(usage.cacheRead)}` : undefined;
+	}
+
+	private renderCacheWriteTokens(usage: UsageTotals): string | undefined {
+		return usage.cacheWrite ? `W${formatTokens(usage.cacheWrite)}` : undefined;
+	}
+
+	private renderCacheHitRate(usage: UsageTotals): string | undefined {
+		if ((!usage.cacheRead && !usage.cacheWrite) || usage.latestCacheHitRate === undefined) return undefined;
+		return `CH${usage.latestCacheHitRate.toFixed(1)}%`;
+	}
+
+	private renderCost(usage: UsageTotals): string | undefined {
+		return usage.cost ? `$${usage.cost.toFixed(3)}` : undefined;
+	}
+
+	private renderContextUsage(): string {
+		const context = this.ctx.getContextUsage();
+		const percentage = context?.percent == null ? "?" : `${context.percent.toFixed(1)}%`;
+		const contextWindow = context?.contextWindow ?? this.ctx.model?.contextWindow ?? 0;
+		const autoIndicator = this.ctx.settingsManager.getCompactionSettings().enabled ? " (auto)" : "";
+		const label = `${percentage}/${formatTokens(contextWindow)}${autoIndicator}`;
+
+		if (context?.percent != null && context.percent > 90) return this.theme.fg("error", label);
+		if (context?.percent != null && context.percent > 70) return this.theme.fg("warning", label);
+		return label;
+	}
+
+	private getDirectoryLabel(): string {
+		const home = resolve(homedir());
+		const cwd = resolve(this.ctx.cwd);
+		const relativeToHome = relative(home, cwd);
+		const insideHome = relativeToHome === "" ||
+			(relativeToHome !== ".." && !relativeToHome.startsWith(`..${sep}`) && !isAbsolute(relativeToHome));
+		const directory = this.getHomeRelativeDirectory(insideHome, relativeToHome);
+		const branch = this.footerData.getGitBranch();
+		const sessionName = this.ctx.sessionManager.getSessionName();
+		return `${directory}${branch ? ` (${branch})` : ""}${sessionName ? ` • ${sessionName}` : ""}`;
+	}
+
+	private getHomeRelativeDirectory(insideHome: boolean, relativeToHome: string): string {
+		if (!insideHome) return this.ctx.cwd;
+		if (relativeToHome === "") return "~";
+		return `~${sep}${relativeToHome}`;
+	}
+
+	private getUsageTotals(): UsageTotals {
+		const totals: UsageTotals = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 };
+		for (const entry of this.ctx.sessionManager.getEntries()) {
+			if (entry.type !== "message" || entry.message.role !== "assistant") continue;
+			this.addUsage(totals, (entry.message as AssistantMessage).usage);
+		}
+		return totals;
+	}
+
+	private addUsage(totals: UsageTotals, usage: AssistantMessage["usage"]): void {
+		totals.input += usage.input;
+		totals.output += usage.output;
+		totals.cacheRead += usage.cacheRead;
+		totals.cacheWrite += usage.cacheWrite;
+		totals.cost += usage.cost.total;
+
+		const promptTokens = usage.input + usage.cacheRead + usage.cacheWrite;
+		totals.latestCacheHitRate = promptTokens > 0 ? (usage.cacheRead / promptTokens) * 100 : undefined;
+	}
+}
+
+function alignStatsSides(left: string, right: string, width: number): string {
+	const leftWidth = visibleWidth(left);
+	if (leftWidth > width) return truncateToWidth(left, width, "...");
+
+	const rightWidth = visibleWidth(right);
+	if (leftWidth + 2 + rightWidth <= width) {
+		return left + " ".repeat(width - leftWidth - rightWidth) + right;
+	}
+
+	const availableForRight = width - leftWidth - 2;
+	if (availableForRight <= 0) return left;
+	const truncatedRight = truncateToWidth(right, availableForRight, "");
+	const padding = " ".repeat(Math.max(0, width - leftWidth - visibleWidth(truncatedRight)));
+	return left + padding + truncatedRight;
+}
+
+function sanitizeStatusText(text: string): string {
+	return text.replace(/[\r\n\t]/g, " ").replace(/ +/g, " ").trim();
+}
+
+function formatTokens(count: number): string {
+	if (count < 1_000) return String(count);
+	if (count < 10_000) return `${(count / 1_000).toFixed(1)}k`;
+	if (count < 1_000_000) return `${Math.round(count / 1_000)}k`;
+	if (count < 10_000_000) return `${(count / 1_000_000).toFixed(1)}M`;
+	return `${Math.round(count / 1_000_000)}M`;
+}

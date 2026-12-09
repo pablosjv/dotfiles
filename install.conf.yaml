@@ -97,6 +97,8 @@
     ~/.pi/agent/settings.json: harnesses/pi/settings.json
     ~/.pi/agent/mcp.json: harnesses/pi/mcp.json
     ~/.pi/agent/pi-lens.json: harnesses/pi/pi-lens.json
+    ~/.pi/agent/extensions/footer.ts.disabled:
+      path: harnesses/pi/extensions/footer.ts.disabled
 
     # OpenCode
     ~/.config/opencode/opencode.jsonc: harnesses/opencode/opencode.jsonc
