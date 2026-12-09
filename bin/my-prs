@@ -1,0 +1,298 @@
+#!/usr/bin/env zsh
+#
+# my-prs — open PRs awaiting your review (bots vs humans) and stack tips
+#
+# Usage:
+#   my-prs              emit JSON on stdout
+#   my-prs --pretty     pretty-printed JSON
+#   my-prs --quiet      no progress output (for scripts)
+#
+set -euo pipefail
+
+readonly LIMIT=200
+
+typeset -g PROGRESS_ENABLED=auto
+typeset -g PRETTY_JSON=false
+typeset -g MY_PRS_TMPDIR=
+
+# ── entrypoint ────────────────────────────────────────────────────────────────
+
+main() {
+    parse_args "$@"
+    require_commands
+    init_progress
+
+    local tmpdir
+    setup_temp_dir
+    tmpdir=$MY_PRS_TMPDIR
+    trap 'progress_finish; rm -rf "$MY_PRS_TMPDIR"' EXIT INT TERM
+
+    fetch_review_prs "$tmpdir/reviews.json"
+    fetch_owned_prs "$tmpdir/mine.json"
+    enrich_owned_prs "$tmpdir/mine.json" "$tmpdir/mine-details.json"
+    fetch_default_branches "$tmpdir/mine-details.json" "$tmpdir/defaults.json"
+    emit_json \
+        "$tmpdir/reviews.json" \
+        "$tmpdir/mine-details.json" \
+        "$tmpdir/defaults.json"
+}
+
+# ── orchestration ─────────────────────────────────────────────────────────────
+
+fetch_review_prs() {
+    local outfile=$1
+    progress_step "Fetching PRs that request your review"
+    gh search prs \
+        --review-requested @me \
+        --state open \
+        --limit "$LIMIT" \
+        --json number,title,url,author,repository >"$outfile"
+    progress_done "Fetched review queue"
+}
+
+fetch_owned_prs() {
+    local outfile=$1
+    progress_step "Fetching your open PRs"
+    gh search prs \
+        --author @me \
+        --state open \
+        --limit "$LIMIT" \
+        --json number,title,url,repository >"$outfile"
+    progress_done "Fetched owned PRs"
+}
+
+enrich_owned_prs() {
+    local mine_json=$1 outfile=$2
+    local -a prs=()
+    local pr repo number total index
+
+    : >"$outfile.jsonl"
+    prs=("${(@f)$(jq -c '.[]' "$mine_json")}")
+    total=${#prs[@]}
+    index=0
+
+    for pr in "${prs[@]}"; do
+        repo=$(jq -r '.repository.nameWithOwner' <<<"$pr")
+        number=$(jq -r '.number' <<<"$pr")
+
+        gh pr view "$number" --repo "$repo" \
+            --json number,title,url,headRefName,baseRefName,isDraft |
+            jq --arg repo "$repo" '. + {repository: $repo}' >>"$outfile.jsonl"
+
+        ((++index))
+        progress_tick "Inspecting owned PRs ($index/$total)" \
+            $((20 + index * 50 / (total > 0 ? total : 1)))
+    done
+
+    jq -s '.' "$outfile.jsonl" >"$outfile"
+    progress_done "Inspected owned PRs"
+}
+
+fetch_default_branches() {
+    local details_json=$1 outfile=$2
+    local -a repos=()
+    local repo default_branch total index
+
+    : >"$outfile.jsonl"
+    repos=("${(@f)$(jq -r '.[].repository' "$details_json" | sort -u)}")
+    total=${#repos[@]}
+    index=0
+
+    for repo in "${repos[@]}"; do
+        default_branch=$(
+            gh repo view "$repo" \
+                --json defaultBranchRef \
+                --jq '.defaultBranchRef.name'
+        )
+        jq -n --arg repo "$repo" --arg branch "$default_branch" \
+            '{key: $repo, value: $branch}' >>"$outfile.jsonl"
+
+        ((++index))
+        progress_tick "Checking repository defaults ($index/$total)" \
+            $((70 + index * 15 / (total > 0 ? total : 1)))
+    done
+
+    jq -s 'from_entries' "$outfile.jsonl" >"$outfile"
+    progress_done "Resolved default branches"
+}
+
+emit_json() {
+    local reviews_json=$1 mine_details_json=$2 defaults_json=$3
+
+    progress_step "Building JSON"
+    progress_finish
+
+    if [[ "$PRETTY_JSON" == true ]]; then
+        build_payload "$reviews_json" "$mine_details_json" "$defaults_json" | jq .
+    else
+        build_payload "$reviews_json" "$mine_details_json" "$defaults_json"
+    fi
+}
+
+# ── payload ─────────────────────────────────────────────────────────────────────
+
+build_payload() {
+    local reviews_json=$1 mine_details_json=$2 defaults_json=$3
+
+    jq -n \
+        --slurpfile reviews "$reviews_json" \
+        --slurpfile mine "$mine_details_json" \
+        --slurpfile defaults "$defaults_json" \
+        --arg bot_pattern "${MY_PRS_BOT_PATTERN:-}" \
+        '
+        def review_pr:
+            {
+                repository: .repository.nameWithOwner,
+                number,
+                title,
+                url,
+                author: .author.login
+            };
+
+        def is_bot_author:
+            (.author.is_bot // false)
+            or ((.author.type // "") == "Bot")
+            or (.author.login | test("\\[bot\\]$"))
+            or (
+                if $bot_pattern != "" then
+                    .author.login | test($bot_pattern)
+                else
+                    .author.login | test("(?:^|-)(?:bot|agent)(?:-|$)"; "i")
+                end
+            );
+
+        def has_child_pr($mine; $pull_request):
+            any(
+                $mine[];
+                .repository == $pull_request.repository
+                and .baseRefName == $pull_request.headRefName
+            );
+
+        def is_stack_tip($mine; $pull_request):
+            $pull_request.baseRefName != $defaults[0][$pull_request.repository]
+            and (has_child_pr($mine; $pull_request) | not);
+
+        def is_standalone($mine; $pull_request):
+            $pull_request.baseRefName == $defaults[0][$pull_request.repository]
+            and (has_child_pr($mine; $pull_request) | not);
+
+        $reviews[0] as $reviews
+        | $mine[0] as $mine
+        | {
+            botReviews: (
+                $reviews
+                | map(select(is_bot_author) | review_pr)
+                | sort_by(.repository, .number)
+            ),
+            otherReviews: (
+                $reviews
+                | map(select(is_bot_author | not) | review_pr)
+                | sort_by(.repository, .number)
+            ),
+            stackTips: (
+                $mine
+                | map(select(is_stack_tip($mine; .)))
+                | sort_by(.repository, .number)
+            ),
+            standalone: (
+                $mine
+                | map(select(is_standalone($mine; .)))
+                | sort_by(.repository, .number)
+            )
+        }
+    '
+}
+
+# ── cli ─────────────────────────────────────────────────────────────────────────
+
+parse_args() {
+    while (( $# > 0 )); do
+        case $1 in
+        -h | --help)
+            show_help
+            exit 0
+            ;;
+        -q | --quiet)
+            PROGRESS_ENABLED=off
+            ;;
+        -p | --pretty)
+            PRETTY_JSON=true
+            ;;
+        *)
+            echo "my-prs: unknown option: $1" >&2
+            show_help >&2
+            exit 2
+            ;;
+        esac
+        shift
+    done
+}
+
+show_help() {
+    cat <<'EOF'
+my-prs — open PRs awaiting your review and stack tips
+
+Usage:
+  my-prs              JSON on stdout (compact)
+  my-prs --pretty     pretty-printed JSON
+  my-prs --quiet      suppress progress on stderr
+
+Output keys:
+  botReviews     review requests from bot accounts (GitHub is_bot, [bot] suffix, or name pattern)
+  otherReviews   review requests from human authors
+  stackTips      your stacked PRs at the tip (non-default base, no child PR)
+  standalone     your standalone PRs (default base, no child PR)
+
+Environment:
+  MY_PRS_BOT_PATTERN   optional extended regex for bot logins (replaces default pattern)
+EOF
+}
+
+# ── infrastructure ──────────────────────────────────────────────────────────────
+
+init_progress() {
+    case "$PROGRESS_ENABLED" in
+    auto) [[ -t 2 ]] && PROGRESS_ENABLED=on || PROGRESS_ENABLED=off ;;
+    esac
+}
+
+setup_temp_dir() {
+    MY_PRS_TMPDIR=$(mktemp -d)
+}
+
+require_commands() {
+    local cmd
+    for cmd in gh jq; do
+        command -v "$cmd" >/dev/null || {
+            echo "my-prs: required command not found: $cmd" >&2
+            exit 1
+        }
+    done
+}
+
+progress_step() {
+    [[ "$PROGRESS_ENABLED" == on ]] || return 0
+    printf '\r\033[2K[ .. ] %s\n' "$1" >&2
+}
+
+progress_done() {
+    [[ "$PROGRESS_ENABLED" == on ]] || return 0
+    printf '\r\033[2K[ OK ] %s\n' "$1" >&2
+}
+
+progress_tick() {
+    [[ "$PROGRESS_ENABLED" == on ]] || return 0
+    local message=$1 percentage=${2:-0}
+    local filled=$((percentage / 5)) empty=$((20 - percentage / 5))
+    local bar spaces
+    bar=$(printf '%0.s#' {1..$filled})
+    spaces=$(printf '%0.s ' {1..$empty})
+    printf '\r\033[2K[%s%s] %3d%% %s' "$bar" "$spaces" "$percentage" "$message" >&2
+}
+
+progress_finish() {
+    [[ "$PROGRESS_ENABLED" == on ]] || return 0
+    printf '\r\033[2K' >&2
+}
+
+main "$@"
