@@ -119,6 +119,8 @@ brew "shfmt"
 brew "stern"
 # User interface to the TELNET protocol
 brew "telnet"
+# Send macOS User Notifications from the command-line
+brew "terminal-notifier"
 # Code-search similar to ack
 brew "the_silver_searcher"
 # Programmatically correct mistyped console commands
@@ -172,6 +174,8 @@ cask "gitkraken"
 cask "google-chrome"
 # Client for the Google Drive storage service
 cask "google-drive"
+# Desktop app for terminals and coding agents
+cask "herdr-app"
 # Utility to hide menu bar items
 cask "hiddenbar"
 # Create mock APIs in seconds
