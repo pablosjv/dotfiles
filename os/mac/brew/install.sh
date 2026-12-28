@@ -6,8 +6,9 @@ DOTFILES_ROOT=$(pwd -P)
 
 [ "$(uname -s)" != "Darwin" ] && exit 0
 if ! command -v brew >/dev/null 2>&1; then
-    info "Installing Hombrew"
+    info "Installing Homebrew"
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    command -v brew >/dev/null 2>&1 || fail "brew not found after the Homebrew install."
 fi
 
 if ! brew bundle check --global --verbose 2>&1; then

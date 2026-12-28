@@ -9,6 +9,15 @@ YELLOW='\033[0;33m'
 BLUE='\033[00;34m'
 RESET='\033[0m'
 
+# A fresh Mac does not have Homebrew on the PATH. Add its folders before Homebrew exists, so that
+# the scripts that run after its install, in the same bootstrap, find brew and its packages.
+if [ "$(uname -s)" = "Darwin" ]; then
+    case ":$PATH:" in
+    *":${HOMEBREW_PREFIX:-/opt/homebrew}/bin:"*) ;;
+    *) export PATH="${HOMEBREW_PREFIX:-/opt/homebrew}/bin:${HOMEBREW_PREFIX:-/opt/homebrew}/sbin:$PATH" ;;
+    esac
+fi
+
 LOG_DEPTH=${LOG_DEPTH:-0}
 LOG_INDENT_SIZE=${LOG_INDENT_SIZE:-4}
 
