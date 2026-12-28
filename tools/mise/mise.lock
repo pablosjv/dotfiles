@@ -33,36 +33,36 @@ checksum = "sha256:6dad204d42719795f22067553b2b042c0e710b32c5a00f6c67892865167fd
 url = "https://dl.google.com/go/go1.25.4.windows-amd64.zip"
 
 [[tools.java]]
-version = "27.0.1.1+4"
+version = "zulu-17.70.201.0"
 backend = "core:java"
-unsupported_platforms = ["macos-x64"]
-
-[tools.java.options]
-shorthand_vendor = "temurin"
 
 [tools.java."platforms.linux-arm64"]
-checksum = "sha256:fc6986815165fc9506eb6a01ace00942f5c91c993102355ab01cea3e2de9736d"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_linux_hotspot_27.0.1.1_4.tar.gz"
+checksum = "sha256:bf8a41fb9d469e6d645cd64d9bd4726a35d496ff821e812c42046e6fe77b4587"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-linux_aarch64.tar.gz"
 
 [tools.java."platforms.linux-arm64-musl"]
-checksum = "sha256:59acad2d59372019deed763257b4f0b3413399f964462bd64bbf4cf9af6e8367"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_alpine-linux_hotspot_27.0.1.1_4.tar.gz"
+checksum = "sha256:b7267f3c80b50f7b8de1c07014a9b5f3116e467dc0269440c3bb6eb44178504d"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-linux_musl_aarch64.tar.gz"
 
 [tools.java."platforms.linux-x64"]
-checksum = "sha256:005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz"
+checksum = "sha256:2837aee74267e02106ee6006809bb0de23ccfa43bf5005621517194b79975695"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-linux_x64.tar.gz"
 
 [tools.java."platforms.linux-x64-musl"]
-checksum = "sha256:5ac34cbeed56fba0456cf94d1d8df3568ab852e196f54abf5172257f3d167dda"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_alpine-linux_hotspot_27.0.1.1_4.tar.gz"
+checksum = "sha256:5bea32a0b3725263dd2096abca435314df9106071960a242da8042375722684b"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-linux_musl_x64.tar.gz"
 
 [tools.java."platforms.macos-arm64"]
-checksum = "sha256:bd5ff11de5e247372e8b27df700938bd02fe8fe81e24cd297e1daeb027d3151b"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.1_4.tar.gz"
+checksum = "sha256:098dbf65069d8e0886aaa7f1fd90adc8d8e41e4b80a1bca8d88e308f3c91f97c"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_aarch64.tar.gz"
+
+[tools.java."platforms.macos-x64"]
+checksum = "sha256:7390536cc1fc2105d26885e0a8f272ebe8e7f975f68dace4c6d0924895cff3ec"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_x64.tar.gz"
 
 [tools.java."platforms.windows-x64"]
-checksum = "sha256:e3e9ac4d0f9213ae8b79021063bcfe3111aabf42b94b9a28e836fe75e719fd87"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_windows_hotspot_27.0.1.1_4.zip"
+checksum = "sha256:78865bdbc82b1164e475c36d471f53880250a768385bc8e4132598d75b58bc36"
+url = "https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-win_x64.zip"
 
 [[tools.node]]
 version = "25.9.0"

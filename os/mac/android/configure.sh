@@ -1,36 +1,53 @@
 #!/usr/bin/env sh
+#
+# Set up the Android SDK and a default emulator for React Native builds.
+# Android Studio is not necessary. Start the emulator with: emulator -avd <name>
 
-export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
+set -e
 
-# Ensure cmdline-tools/latest exists
-mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
-if [ ! -d "$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
-    # Brew installs under "latest" now, but just in case link it
-    TOOLS_DIR="$(brew --prefix)/share/android-commandlinetools"
-    if [ -d "$TOOLS_DIR" ]; then
-        ln -snf "$TOOLS_DIR" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
-    fi
+[ "$(uname -s)" != "Darwin" ] && exit 0
+
+DOTFILES_ROOT=$(pwd -P)
+# shellcheck source=../../../scripts/tools
+. "$DOTFILES_ROOT/scripts/tools"
+
+ANDROID_HOME="$HOME/Library/Android/sdk"
+JAVA_HOME="${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/java/zulu-17"
+SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+AVD_NAME="Medium_Phone_API_36"
+SYSTEM_IMAGE="system-images;android-36;google_apis;arm64-v8a"
+export ANDROID_HOME JAVA_HOME
+
+if [ ! -d "$JAVA_HOME" ]; then
+    warning "JDK 17 not found at $JAVA_HOME (mise install java). Skipping Android setup."
+    exit 0
 fi
 
-echo "==> Accepting Android licenses & installing packages"
-yes | sdkmanager --licenses >/dev/null
+# The Homebrew sdkmanager installs a copy of cmdline-tools into the SDK. After that, the SDK uses its own copy.
+if [ ! -x "$SDKMANAGER" ]; then
+    if ! command -v sdkmanager >/dev/null 2>&1; then
+        warning "sdkmanager not found (brew install --cask android-commandlinetools). Skipping Android setup."
+        exit 0
+    fi
+    info "Installing cmdline-tools into $ANDROID_HOME"
+    mkdir -p "$ANDROID_HOME"
+    yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+    sdkmanager --sdk_root="$ANDROID_HOME" "cmdline-tools;latest"
+fi
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
 
+info "Accepting Android licenses and installing SDK packages"
+yes | sdkmanager --licenses >/dev/null
 sdkmanager \
     "emulator" \
     "platform-tools" \
     "platforms;android-36" \
     "build-tools;36.0.0" \
-    "system-images;android-36;google_apis;arm64-v8a"
+    "$SYSTEM_IMAGE"
 
-# ---------- Create default Android AVD ----------
-echo "Creating default Android AVD (if missing)"
-AVD_NAME="Medium_Phone_API_36.0"
-if ! emulator -list-avds | grep -q "^${AVD_NAME}$"; then
-    avdmanager create avd \
-        -n $AVD_NAME \
-        -k "system-images;android-36;google_apis;arm64-v8a" \
-        -d "Medium Phone"
-    echo "Created AVD: $AVD_NAME"
+if emulator -list-avds | grep -q "^${AVD_NAME}$"; then
+    success "AVD already exists: $AVD_NAME"
 else
-    echo "AVD already exists: $AVD_NAME"
+    echo no | avdmanager create avd -n "$AVD_NAME" -k "$SYSTEM_IMAGE" -d "medium_phone"
+    success "Created AVD: $AVD_NAME"
 fi

@@ -138,8 +138,6 @@ cask "1password"
 cask "1password-cli"
 # Command-line tools for building and debugging Android apps
 cask "android-commandlinetools"
-# Tools for building Android applications
-cask "android-studio"
 # Agent orchestration platform
 cask "antigravity"
 # Terminal interface for Antigravity agents
