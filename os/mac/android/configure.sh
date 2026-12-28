@@ -13,48 +13,49 @@ DOTFILES_ROOT=$(pwd -P)
 
 ANDROID_HOME="$HOME/Library/Android/sdk"
 JAVA_HOME="${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/java/zulu-17"
-SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 AVD_NAME="Medium_Phone_API_36"
-SYSTEM_IMAGE="system-images;android-36;google_apis;arm64-v8a"
+SYSTEM_IMAGE="system-images/android-36/google_apis/arm64-v8a"
 export ANDROID_HOME JAVA_HOME
 
-if [ ! -d "$JAVA_HOME" ]; then
-    warning "JDK 17 not found at $JAVA_HOME (mise install java). Skipping Android setup."
+if ! command -v android >/dev/null 2>&1; then
+    warning "android CLI not found (brew install --cask android-commandlinetools). Skipping Android setup."
     exit 0
 fi
 
 # An old setup linked cmdline-tools/latest to the Homebrew folder. Remove only that link,
-# so that sdkmanager does not write into the Homebrew folder.
+# so that the install does not write into the Homebrew folder.
 if [ -L "$ANDROID_HOME/cmdline-tools/latest" ]; then
     info "Removing old symlink $ANDROID_HOME/cmdline-tools/latest"
     rm "$ANDROID_HOME/cmdline-tools/latest"
 fi
 
-# The Homebrew sdkmanager installs a copy of cmdline-tools into the SDK. After that, the SDK uses its own copy.
-if [ ! -x "$SDKMANAGER" ]; then
-    if ! command -v sdkmanager >/dev/null 2>&1; then
-        warning "sdkmanager not found (brew install --cask android-commandlinetools). Skipping Android setup."
-        exit 0
-    fi
-    info "Installing cmdline-tools into $ANDROID_HOME"
-    mkdir -p "$ANDROID_HOME"
-    yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-    sdkmanager --sdk_root="$ANDROID_HOME" "cmdline-tools;latest"
-fi
-export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
-
-info "Accepting Android licenses and installing SDK packages"
-yes | sdkmanager --licenses >/dev/null
-sdkmanager \
+info "Installing Android SDK packages"
+mkdir -p "$ANDROID_HOME"
+set -- \
+    "cmdline-tools/latest" \
     "emulator" \
     "platform-tools" \
-    "platforms;android-36" \
-    "build-tools;36.0.0" \
+    "platforms/android-36" \
+    "build-tools/36.0.0" \
     "$SYSTEM_IMAGE"
+android --sdk="$ANDROID_HOME" sdk install --no-downgrade "$@"
 
-if emulator -list-avds | grep -q "^${AVD_NAME}$"; then
+# The android CLI can return 0 when a package is not installed, so check each folder.
+for package in "$@"; do
+    [ -d "$ANDROID_HOME/$package" ] || fail "Android SDK package not installed: $package"
+done
+
+if "$ANDROID_HOME/emulator/emulator" -list-avds | grep -q "^${AVD_NAME}$"; then
     success "AVD already exists: $AVD_NAME"
-else
-    echo no | avdmanager create avd -n "$AVD_NAME" -k "$SYSTEM_IMAGE" -d "medium_phone"
-    success "Created AVD: $AVD_NAME"
+    exit 0
 fi
+
+# avdmanager needs a JDK. In a first bootstrap, the JDK is possibly not installed yet.
+if [ ! -d "$JAVA_HOME" ]; then
+    warning "JDK 17 not found at $JAVA_HOME. Skipping the emulator. Run bootstrap again to create it."
+    exit 0
+fi
+
+echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+    -n "$AVD_NAME" -k "$(echo "$SYSTEM_IMAGE" | tr '/' ';')" -d "medium_phone"
+success "Created AVD: $AVD_NAME"
