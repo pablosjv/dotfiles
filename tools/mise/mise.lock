@@ -120,10 +120,6 @@ backend = "npm:typescript"
 version = "6.1.0"
 backend = "npm:typescript-language-server"
 
-[[tools.poetry]]
-version = "2.5.3"
-backend = "asdf:mise-plugins/mise-poetry"
-
 [[tools.python]]
 version = "3.15.3"
 backend = "core:python"

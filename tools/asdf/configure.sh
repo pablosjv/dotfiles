@@ -2,7 +2,6 @@
 
 # Add used plugins
 # asdf plugin add python
-# asdf plugin add poetry
 # asdf plugin add uv
 # asdf plugin add golang
 # asdf plugin add nodejs

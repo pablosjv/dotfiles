@@ -14,7 +14,6 @@ go = "1.25.4"
 # JDK for Android builds (Gradle, sdkmanager). React Native recommends Zulu 17.
 java = "zulu-17"
 node = "25"
-poetry = "latest"
 python = "latest"
 ruby = "latest"
 uv = "latest"
