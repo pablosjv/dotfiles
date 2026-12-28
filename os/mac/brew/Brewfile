@@ -22,8 +22,6 @@ brew "curl"
 brew "direnv"
 # Utility to configure multi-display resolutions and arrangements
 brew "displayplacer"
-# Bash, Zsh and Fish completion for Docker
-brew "docker-completion"
 # Platform keystore credential helper for Docker
 brew "docker-credential-helper"
 # Embeddable SQL OLAP Database Management System
