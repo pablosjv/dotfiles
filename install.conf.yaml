@@ -21,8 +21,6 @@
       description: Making ./bin executable
 
 - create:
-    - /usr/local/lib/gnubin
-    - /usr/local/lib/jvm
     - ~/.config
     - ~/.gem/ruby/
     - ~/.kube
