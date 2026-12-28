@@ -11,7 +11,7 @@
         "dock": "right",
         "favorite_models": [],
         "model_parameters": [],
-        "notify_when_agent_waiting": "all_screens",
+        "notify_when_agent_waiting": "always",
         "play_sound_when_agent_done": "when_hidden",
         "show_turn_stats": true,
         "threads_sidebar": {
@@ -88,8 +88,11 @@
             }
         }
     },
-    "agent_buffer_font_size": 12,
+    "agent_buffer_font_size": 13,
     "agent_servers": {
+        "antigravity-acp": {
+            "type": "registry"
+        },
         "claude-acp": {
             "default_config_options": {
                 "effort": "medium",
@@ -102,13 +105,13 @@
             "default_config_options": {
                 "collaboration_mode": "default",
                 "mode": "agent",
-                "model": "gpt-5.6-sol"
+                "model": "gpt-6.2-sol"
             },
             "type": "registry"
         },
         "opencode": {
             "default_config_options": {
-                "model": "openai/gpt-6-astra"
+                "model": "openai/gpt-6.2-sol"
             },
             "type": "registry"
         },
@@ -116,7 +119,7 @@
             "type": "registry"
         }
     },
-    "agent_ui_font_size": 14,
+    "agent_ui_font_size": 15,
     "auto_install_extensions": {
         "catppuccin": true,
         "catppuccin-icons": true,
@@ -298,7 +301,7 @@
             }
         },
         "font_family": "MesloLGLDZ Nerd Font Mono",
-        "font_size": 12.0,
+        "font_size": 13,
         "toolbar": {
             "breadcrumbs": false
         }
@@ -312,8 +315,8 @@
         "show_branch_status_icon": true
     },
     "toolbar": {},
-    "ui_font_size": 14.5,
-    "ui_font_weight": 500,
+    "ui_font_size": 15,
+    "ui_font_weight": 400,
     "use_smartcase_search": true,
     "wrap_guides": [
         80,
