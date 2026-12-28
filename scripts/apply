@@ -13,7 +13,11 @@ CONFIG="$DOTFILES_ROOT/install.conf.yaml"
 DOTBOT_DIR="$DOTFILES_ROOT/dotbot"
 
 info "Upgrading dotfiles. Today is $(date)"
-info "$(python --version)"
+# Dotbot needs Python 3. A fresh macOS has only python3, from the Command Line Tools.
+if ! command -v python3 >/dev/null 2>&1 || ! python3 --version >/dev/null 2>&1; then
+    fail "python3 not found. Run 'xcode-select --install', then run this script again."
+fi
+info "$(python3 --version)"
 
 info "git update"
 git pull --quiet >/dev/null 2>&1 || true
