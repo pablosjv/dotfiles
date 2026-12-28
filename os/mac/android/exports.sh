@@ -1,8 +1,5 @@
 #!/usr/bin/env sh
 
-# Maven
-export MAVEN_OPTS="-Xmx1024m"
-
 # Android
 export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
 export ANDROID_HOME=$HOME/Library/Android/sdk
