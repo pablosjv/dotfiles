@@ -1,5 +1,3 @@
-@RTK.md
-
 # File operations
 - To copy a file, use `cp` via Bash — never read and rewrite it.
 - To move or rename, use `mv`.

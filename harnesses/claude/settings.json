@@ -21,19 +21,6 @@
             }
         }
     },
-    "hooks": {
-        "PreToolUse": [
-            {
-                "hooks": [
-                    {
-                        "command": "rtk hook claude",
-                        "type": "command"
-                    }
-                ],
-                "matcher": "Bash"
-            }
-        ]
-    },
     "model": "opus",
     "permissions": {
         "allow": [
@@ -63,7 +50,6 @@
             "Bash(glab *)",
             "Bash(aws *)",
             "Bash(git *)",
-            "Bash(rtk *)",
             "mcp__plugin_figma_figma__*",
             "mcp__plugin_notion_notion__*",
             "mcp__plugin_slack_slack__*",

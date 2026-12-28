@@ -76,9 +76,6 @@
                         },
                         {
                             "pattern": "^git\\b"
-                        },
-                        {
-                            "pattern": "^rtk\\b"
                         }
                     ],
                     "always_confirm": [

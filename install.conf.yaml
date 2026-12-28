@@ -114,12 +114,6 @@
       force: true
       if: "[ `uname` = Darwin ]"
 
-    # rtk config in MacOS
-    ~/Library/Application Support/rtk/config.toml:
-      path: tools/rtk/config.toml
-      force: true
-      if: "[ `uname` = Darwin ]"
-
     # Zed
     ~/.config/zed/settings.json:
       path: editors/zed/settings.json
