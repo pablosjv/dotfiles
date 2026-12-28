@@ -1,5 +1,4 @@
 tap "libracoder/kiri"
-tap "mobile-dev-inc/tap"
 tap "stablyai/orca"
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
@@ -19,17 +18,13 @@ brew "circleci"
 brew "ctop"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
-# JSON, YAML, TOML, XML, and CSV query and modification tool
-brew "dasel"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Utility to configure multi-display resolutions and arrangements
 brew "displayplacer"
-# Lightweight DNS forwarder and DHCP server
-brew "dnsmasq"
 # Bash, Zsh and Fish completion for Docker
 brew "docker-completion"
-# macOS Keychain credential helper for docker login (credsStore: osxkeychain)
+# Platform keystore credential helper for Docker
 brew "docker-credential-helper"
 # Embeddable SQL OLAP Database Management System
 brew "duckdb"
@@ -67,8 +62,6 @@ brew "helm"
 brew "htop"
 # Command-line benchmarking tool
 brew "hyperfine"
-# Install and debug iPhone apps from the command-line
-brew "ios-deploy"
 # Interactive JSON filter using jq
 brew "jnv"
 # Lightweight and flexible command-line JSON processor
@@ -91,7 +84,7 @@ brew "make"
 brew "mise"
 # Port scanning utility for large networks
 brew "nmap"
-# Statically typed programming language for scientific computations with physical units
+# Statically typed programming language for scientific computations
 brew "numbat"
 # AI coding agent, built for the terminal
 brew "opencode"
@@ -165,6 +158,7 @@ cask "coderabbit"
 cask "codex"
 # Utilities designed to make common development tasks easier
 cask "devtoys"
+# Meslo LG patched with Nerd Fonts developer icons
 cask "font-meslo-lg-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
@@ -176,18 +170,20 @@ cask "gitkraken"
 cask "google-chrome"
 # Client for the Google Drive storage service
 cask "google-drive"
-# Desktop app for terminals and coding agents
-cask "herdr-app"
 # Utility to hide menu bar items
 cask "hiddenbar"
+# Container runtime compatible with the Docker CLI, Compose and buildx
+cask "libracoder/kiri/kiri", trusted: true
+# App to manage software development and track bugs
+cask "linear"
 # Create mock APIs in seconds
 cask "mockoon"
 # Htop on steroids
 cask "neohtop"
+# App to write, plan, collaborate, and get organised
+cask "notion"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Lightweight container runtime replacing Docker Desktop (bundles docker CLI, Compose, buildx)
-cask "libracoder/kiri/kiri", trusted: true
 # IDE for orchestrating AI coding agents across terminals and worktrees
 cask "stablyai/orca/orca", trusted: true
 # Collaboration platform for API development
@@ -206,3 +202,4 @@ cask "vorssaint"
 cask "whatsapp"
 # Multiplayer code editor
 cask "zed"
+uv "graphifyy"
