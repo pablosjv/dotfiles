@@ -1,17 +1,16 @@
 model = "gpt-6.1-sol"
-model_reasoning_effort     = "low"
+model_reasoning_effort = "low"
 plan_mode_reasoning_effort = "high"
 
-sandbox_mode       = "workspace-write"
-approval_policy    = "on-request"
+sandbox_mode = "workspace-write"
 approvals_reviewer = "auto_review"
 
 [approval_policy.granular]
-rules               = true
-sandbox_approval    = false
-mcp_elicitations    = false
+rules = true
+sandbox_approval = false
+mcp_elicitations = false
 request_permissions = false
-skill_approval      = false
+skill_approval = false
 
 [analytics]
 enabled = false
@@ -19,15 +18,5 @@ enabled = false
 [tui]
 theme = "catppuccin-mocha"
 status_line_use_colors = true
-terminal_title = [
-    "app-name",
-    "activity",
-    "run-state",
-    "task-progress",
-]
-status_line = [
-    "model-with-reasoning",
-    "project-name",
-    "git-branch",
-    "pull-request-number",
-]
+terminal_title = ["app-name", "activity", "run-state", "task-progress"]
+status_line = ["model-with-reasoning", "project-name", "git-branch", "pull-request-number"]
