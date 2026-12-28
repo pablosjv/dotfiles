@@ -67,8 +67,6 @@ brew "helm"
 brew "htop"
 # Command-line benchmarking tool
 brew "hyperfine"
-# High precision scientific calculator with support for physical units
-brew "insect"
 # Install and debug iPhone apps from the command-line
 brew "ios-deploy"
 # Interactive JSON filter using jq
@@ -93,6 +91,8 @@ brew "make"
 brew "mise"
 # Port scanning utility for large networks
 brew "nmap"
+# Statically typed programming language for scientific computations with physical units
+brew "numbat"
 # AI coding agent, built for the terminal
 brew "opencode"
 # CLI for Postgres with auto-completion and syntax highlighting
