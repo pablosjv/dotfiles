@@ -23,6 +23,13 @@ if [ ! -d "$JAVA_HOME" ]; then
     exit 0
 fi
 
+# An old setup linked cmdline-tools/latest to the Homebrew folder. Remove only that link,
+# so that sdkmanager does not write into the Homebrew folder.
+if [ -L "$ANDROID_HOME/cmdline-tools/latest" ]; then
+    info "Removing old symlink $ANDROID_HOME/cmdline-tools/latest"
+    rm "$ANDROID_HOME/cmdline-tools/latest"
+fi
+
 # The Homebrew sdkmanager installs a copy of cmdline-tools into the SDK. After that, the SDK uses its own copy.
 if [ ! -x "$SDKMANAGER" ]; then
     if ! command -v sdkmanager >/dev/null 2>&1; then
