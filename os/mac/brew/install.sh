@@ -11,10 +11,13 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 if ! brew bundle check --global --verbose 2>&1; then
-    info "Installing Hombrew packages from Brewfile"
+    info "Installing Homebrew packages from Brewfile"
     brew bundle install \
         --verbose \
         --global \
-        --cleanup \
         --no-upgrade
 fi
+
+# brew bundle install no longer accepts --cleanup. Remove the packages that are not in the Brewfile.
+info "Removing Homebrew packages that are not in the Brewfile"
+brew bundle cleanup --global --force
