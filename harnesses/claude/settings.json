@@ -10,6 +10,9 @@
         "slack@claude-plugins-official": true,
         "typescript-lsp@claude-plugins-official": true
     },
+    "env": {
+        "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+    },
     "extraKnownMarketplaces": {
         "chrome-devtools-plugins": {
             "source": {
