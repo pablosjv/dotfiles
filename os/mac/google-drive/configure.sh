@@ -20,7 +20,8 @@ if [ ! -d "$CLOUD_STORAGE" ]; then
 fi
 
 if [ ! -r "$CLOUD_STORAGE" ]; then
-    fail "No read permission for $CLOUD_STORAGE"
+    warning "No read permission for $CLOUD_STORAGE (grant Full Disk Access to the terminal), skipping"
+    exit 0
 fi
 
 for account_dir in "$CLOUD_STORAGE"/GoogleDrive-*/; do
