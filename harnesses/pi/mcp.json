@@ -17,11 +17,6 @@
             "enabled": false,
             "url": "https://mcp.notion.com/mcp"
         },
-        "slack": {
-            "description": "Search and manage Slack workspace content",
-            "enabled": false,
-            "url": "https://mcp.slack.com/mcp"
-        },
         "xcode": {
             "args": [
                 "mcpbridge"

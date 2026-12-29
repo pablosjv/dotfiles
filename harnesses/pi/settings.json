@@ -22,13 +22,13 @@
     },
     "outputPad": 1,
     "packages": [
-        "npm:pi-background-tasks@latest",
-        "npm:pi-web-access@latest",
-        "npm:@juicesharp/rpiv-ask-user-question@latest",
-        "npm:@juicesharp/rpiv-todo@latest",
-        "npm:pi-lens@latest",
-        "npm:pi-powerline-footer@latest",
-        "npm:pi-subagents@latest",
+        "npm:pi-background-tasks@2.8.1",
+        "npm:pi-web-access@0.49.0",
+        "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+        "npm:@juicesharp/rpiv-todo@2.16.0",
+        "npm:pi-lens@4.9.0",
+        "npm:pi-powerline-footer@0.22.0",
+        "npm:pi-subagents@0.91.0",
         {
             "skills": [
                 "skills/engineering/*",
